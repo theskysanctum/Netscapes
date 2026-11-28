@@ -63,8 +63,7 @@ function setView(name) {
 
 function renderStatus() {
   if (snapshot.active) {
-    const place = snapshot.active.mode === 'desktop' ? 'on the desktop layer' : 'in a window'
-    statusEl.textContent = `Showing ${snapshot.active.title} ${place}`
+    statusEl.textContent = `Showing ${snapshot.active.title} on the desktop`
     stopButton.disabled = false
   } else {
     statusEl.textContent = 'Nothing showing'
@@ -140,13 +139,9 @@ function card(entry) {
   actions.append(
     button('Show it', 'primary', async () => {
       try {
-        const result = await api.apply(entry.id)
-        say(
-          result.mode === 'desktop'
-            ? `${entry.title} is on the desktop, behind the icons.`
-            : `${entry.title} is showing in a window — the desktop layer was not reachable (${result.error || 'no reason given'}).`,
-          result.mode === 'desktop' ? 'info' : 'error',
-        )
+        await api.apply(entry.id)
+        await refresh()
+        say(`${entry.title} is on the desktop.`)
       } catch (error) {
         say(String(error.message || error), 'error')
       }
@@ -299,9 +294,9 @@ editorSave.addEventListener('click', saveFile)
 editorApply.addEventListener('click', async () => {
   if (!editing) return
   try {
-    const result = await api.apply(editing.id)
+    await api.apply(editing.id)
     await refresh()
-    say(result.mode === 'desktop' ? `${editing.title} is on the desktop.` : `${editing.title} is in a window.`)
+    say(`${editing.title} is on the desktop.`)
   } catch (error) {
     say(String(error.message || error), 'error')
   }
