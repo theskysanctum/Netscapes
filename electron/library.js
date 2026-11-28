@@ -142,10 +142,14 @@ async function files(id) {
   return names.filter((name) => !name.startsWith('.') && name !== 'wallpaper.json').sort()
 }
 
+// Only a plain file name inside the wallpaper's own folder is ever opened: a name with a path in it
+// is refused rather than quietly flattened to its last part.
 function safeName(name) {
-  const base = path.basename(String(name || ''))
-  if (!base || base.startsWith('.')) throw new Error('that file cannot be edited')
-  return base
+  const raw = String(name || '')
+  if (!raw || raw.startsWith('.') || /[\\/]/.test(raw) || raw.includes('..')) {
+    throw new Error('that file cannot be edited')
+  }
+  return raw
 }
 
 async function readText(id, name) {

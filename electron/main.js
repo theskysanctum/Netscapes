@@ -6,7 +6,7 @@
 const path = require('node:path')
 const fs = require('node:fs')
 const { execFile, execFileSync } = require('node:child_process')
-const { app, BrowserWindow, dialog, ipcMain, screen, shell } = require('electron')
+const { app, BrowserWindow, dialog, ipcMain, Menu, screen, shell } = require('electron')
 
 const library = require('./library')
 const desktop = require('./desktop')
@@ -115,17 +115,23 @@ function wallpaperWindow() {
 }
 
 // Shows the wallpaper in its window and parents that window to the desktop layer. When the layer
-// cannot be reached the window stays an ordinary window over the desktop, and the panel says so.
+// cannot be reached the window stays an ordinary window over the desktop, the panel is lifted back
+// in front of it, and the reason travels back to the panel so it can be said out loud.
 function showWallpaper(info) {
   const win = wallpaperWindow()
   const send = () => win.webContents.send('desktop:wallpaper', info)
   if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send)
   else send()
-  win.showInactive()
+  win.setAlwaysOnTop(false)
   try {
     const result = desktop.attach(desktop.handleOf(win))
-    return { mode: result.attached ? 'desktop' : 'window', detail: result }
+    if (result.attached) return { mode: 'desktop', detail: result }
+    win.showInactive()
+    if (panel && !panel.isDestroyed()) panel.moveTop()
+    return { mode: 'window', error: 'the desktop layer did not take the window' }
   } catch (error) {
+    win.showInactive()
+    if (panel && !panel.isDestroyed()) panel.moveTop()
     return { mode: 'window', error: error.message }
   }
 }
@@ -307,6 +313,8 @@ async function resumeLast() {
 }
 
 app.whenReady().then(async () => {
+  // A wallpaper app has no use for the default File/Edit/View menu.
+  Menu.setApplicationMenu(null)
   await library.seed()
   registerIpc()
   panelWindow()

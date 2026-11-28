@@ -34,6 +34,7 @@ function load() {
     showWindow: user32.func('bool ShowWindow(uint64 hWnd, int32 command)'),
     isWindow: user32.func('bool IsWindow(uint64 hWnd)'),
     parent: user32.func('uint64 GetParent(uint64 hWnd)'),
+    ancestor: user32.func('uint64 GetAncestor(uint64 hWnd, uint32 flags)'),
   }
   return api
 }
@@ -57,29 +58,22 @@ function spawnWorkers() {
   return progman
 }
 
-// The WorkerW to parent into: the one the wallpaper belongs to, which is the top-level WorkerW that
-// follows the WorkerW holding the icon view. Progman is the fallback on systems that keep the icons
-// there instead.
+// The window the wallpaper belongs to: the WorkerW that follows the one holding the icon view. The
+// icon view itself is never used, or the wallpaper would cover the icons. Only a shell that actually
+// draws a desktop with icons has this pair — with another shell (NetShell, or Explorer not running)
+// there is nothing to parent into, and the caller falls back to an ordinary window.
 function workerWindow() {
   const { find, findEx } = load()
-  const progman = spawnWorkers()
-  let icons = 0
+  spawnWorkers()
   let walker = 0
   for (let seen = 0; seen < 32; seen += 1) {
     walker = Number(findEx(0, walker, 'WorkerW', null)) || 0
     if (!walker) break
     if (Number(findEx(walker, 0, 'SHELLDLL_DefView', null))) {
-      icons = walker
-      break
+      return Number(findEx(0, walker, 'WorkerW', null)) || 0
     }
   }
-  if (icons) {
-    const next = Number(findEx(0, icons, 'WorkerW', null)) || 0
-    if (next) return next
-  }
-  // No second worker: the icon view is under Progman, which is where the wallpaper goes.
-  if (progman) return progman
-  return Number(find('Progman', null)) || 0
+  return 0
 }
 
 function displayBounds() {
@@ -100,7 +94,9 @@ function attach(hWnd, bounds) {
   if (!handle) throw new Error('the window has no handle yet')
   const windows = load()
   const worker = workerWindow()
-  if (!worker) throw new Error('the desktop layer was not found')
+  if (!worker) {
+    throw new Error('this shell has no Explorer desktop layer to draw behind (no icon view was found)')
+  }
   if (!windows.isWindow(handle)) throw new Error('the window is gone')
 
   windows.setParent(handle, worker)
@@ -115,7 +111,8 @@ function attach(hWnd, bounds) {
     SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW,
   )
   windows.showWindow(handle, 5)
-  return { ok: true, worker: String(worker), attached: Number(windows.parent(handle)) === worker }
+  // GetParent answers with the owner for a top-level window, so the real parent is asked for.
+  return { ok: true, worker: String(worker), attached: Number(windows.ancestor(handle, 1)) === worker }
 }
 
 // Hands a window back to the normal desktop, for a wallpaper that is being swapped out.
