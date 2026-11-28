@@ -73,6 +73,9 @@ function wallpaperWindow() {
       backgroundThrottling: false,
     },
   })
+  // Out of the taskbar and out of Alt+Tab, not just out of the taskbar's list: a shell that draws
+  // its own taskbar enumerates the window and would offer the wallpaper as an open program.
+  windows.hideFromSwitcher(window)
   window.loadFile(path.join(__dirname, '..', 'src', 'desktop', 'index.html'))
   window.setIgnoreMouseEvents(true)
   return window
