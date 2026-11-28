@@ -12,6 +12,7 @@ const { app, BrowserWindow, dialog, ipcMain, Menu, shell } = require('electron')
 
 const library = require('./library')
 const { PORT } = require('./host')
+const windows = require('./windows')
 
 let panel = null
 
@@ -147,12 +148,19 @@ function panelWindow() {
     title: 'Netscapes',
     backgroundColor: '#070910',
     show: false,
+    // The panel is Netscapes' own settings window, not a program the desktop should offer beside
+    // the others, so it stays off the taskbar the way the wallpaper does.
+    skipTaskbar: true,
     webPreferences: {
       preload: path.join(__dirname, 'panel-preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
     },
   })
+  // skipTaskbar only hides it from the Windows taskbar's own list. A shell that draws its own —
+  // NetShell's bar — enumerates windows instead, so the panel needs the tool-window style too.
+  // It keeps activation, because this is the window the user works in.
+  windows.hideFromSwitcher(panel, { keepFocus: true })
   panel.loadFile(path.join(__dirname, '..', 'src', 'panel', 'index.html'))
   panel.once('ready-to-show', () => panel.show())
   panel.on('closed', () => {

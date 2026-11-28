@@ -54,15 +54,20 @@ function toBottom(window) {
 // Electron's skipTaskbar only takes the window out of the taskbar's own list. The window itself
 // still looks like a program to anything that enumerates windows — Alt+Tab, and a shell that draws
 // its own taskbar, where NetShell's bar listed the wallpaper as an open app beside the real ones.
-// The tool-window style is what Windows itself uses to keep a window out of both, so the wallpaper
+// The tool-window style is what Windows itself uses to keep a window out of both, so the window
 // wears it before it is ever shown.
-function hideFromSwitcher(window) {
+//
+// The wallpaper goes further and never activates either, since it sits under everything. The panel
+// is a window the user types in, so `keepFocus` gives it the tool-window style alone: off the
+// taskbar and out of Alt+Tab, still able to take the keyboard when it is opened.
+function hideFromSwitcher(window, { keepFocus = false } = {}) {
   const handle = handleOf(window)
   if (!handle) return false
   try {
     const api = load()
+    const wanted = keepFocus ? WS_EX_TOOLWINDOW : WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE
     const style = Number(api.getWindowLong(BigInt(handle), GWL_EXSTYLE))
-    api.setWindowLong(BigInt(handle), GWL_EXSTYLE, (style | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE) | 0)
+    api.setWindowLong(BigInt(handle), GWL_EXSTYLE, (style | wanted) | 0)
     // A window that already exists only takes a new extended style on a frame change.
     return api.setWindowPos(
       BigInt(handle),
