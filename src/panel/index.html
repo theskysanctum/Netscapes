@@ -2,64 +2,163 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; media-src 'self' file:; style-src 'self' 'unsafe-inline'" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' file: data:; media-src 'self' file:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    />
     <title>Netscapes</title>
     <link rel="stylesheet" href="./panel.css" />
   </head>
   <body>
+    <!-- One white line-icon set, drawn with currentColor so it follows whatever text colour it sits in. -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <rect x="3.4" y="8.2" width="12.6" height="11.6" rx="3" opacity=".5" />
+        <rect x="8" y="4.2" width="12.6" height="11.6" rx="3" />
+      </symbol>
+      <symbol id="i-library" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <rect x="3.5" y="3.5" width="7" height="7" rx="1.6" />
+        <rect x="13.5" y="3.5" width="7" height="7" rx="1.6" />
+        <rect x="3.5" y="13.5" width="7" height="7" rx="1.6" />
+        <rect x="13.5" y="13.5" width="7" height="7" rx="1.6" />
+      </symbol>
+      <symbol id="i-editor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M9 7.5 4.5 12 9 16.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="m15 7.5 4.5 4.5L15 16.5" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-create" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M12 4.5v15M4.5 12h15" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <rect x="6" y="6" width="12" height="12" rx="2.4" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M8.5 5.6v12.8l10-6.4z" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="m15.2 5.1 3.7 3.7-9.3 9.3-4.4.7.7-4.4z" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M4.8 6.6h14.4M9.6 6.6V4.8h4.8v1.8M6.6 6.6l.9 12.1a1.4 1.4 0 0 0 1.4 1.3h6.2a1.4 1.4 0 0 0 1.4-1.3l.9-12.1" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.2" />
+        <circle cx="9" cy="9.6" r="1.6" />
+        <path d="m4.6 17.4 4.6-4.4 3.6 3.2 2.8-2.6 3.8 3.6" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <rect x="3.4" y="5.6" width="12.6" height="12.8" rx="2.2" />
+        <path d="m16 10.4 4.6-2.6v8.4L16 13.6z" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M8.6 8 4.4 12l4.2 4M15.4 8l4.2 4-4.2 4" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-app" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.2" />
+        <path d="M3.6 9.2h16.8M7.4 6.9h.01M10 6.9h.01" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M3.6 7.4a2 2 0 0 1 2-2h3.2l2 2.4h7.6a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2z" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M5.4 4.8h9.4l3.8 3.8v10.6H5.4z" stroke-linejoin="round" />
+        <path d="M8.6 4.8v4.6h6.2V4.8M8.6 19.2v-5.4h6.8v5.4" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-photo-add" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M19.6 13.4v5a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2V7.4a2 2 0 0 1 2-2h6" stroke-linecap="round" />
+        <path d="M17.4 3.6v6M14.4 6.6h6" stroke-linecap="round" />
+        <path d="m4.8 17 4.4-4.2 3.4 3 2.6-2.4 3.4 3.2" stroke-linejoin="round" />
+      </symbol>
+    </svg>
+
     <header class="top">
       <div class="brand">
-        <span class="mark" aria-hidden="true"></span>
-        <div>
+        <span class="mark" aria-hidden="true"><svg class="icon"><use href="#i-mark" /></svg></span>
+        <div class="brand-text">
           <h1>Netscapes</h1>
-          <p id="status" class="status">Nothing showing</p>
+          <p id="status" class="status"><span class="dot" aria-hidden="true"></span>Nothing showing</p>
         </div>
       </div>
-      <nav class="tabs" role="tablist">
-        <button id="tab-library" class="tab" role="tab" aria-selected="true" data-view="library">Library</button>
-        <button id="tab-editor" class="tab" role="tab" aria-selected="false" data-view="editor">Editor</button>
-        <button id="tab-create" class="tab" role="tab" aria-selected="false" data-view="create">Create</button>
+
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab" role="tab" aria-selected="true" data-view="library">
+          <svg class="icon" aria-hidden="true"><use href="#i-library" /></svg>Library
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-view="editor">
+          <svg class="icon" aria-hidden="true"><use href="#i-editor" /></svg>Editor
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-view="create">
+          <svg class="icon" aria-hidden="true"><use href="#i-create" /></svg>Create
+        </button>
       </nav>
-      <button id="stop" class="secondary" type="button">Stop wallpaper</button>
+
+      <div class="top-actions">
+        <div id="accents" class="accents" role="group" aria-label="Accent colour"></div>
+        <button id="stop" class="btn btn-quiet" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-stop" /></svg>Stop
+        </button>
+      </div>
     </header>
 
     <main>
       <section id="view-library" class="view">
-        <p id="library-empty" class="empty" hidden>No wallpapers yet. Create one from the Create tab.</p>
+        <div class="view-head">
+          <div>
+            <h2>Your wallpapers</h2>
+            <p class="muted">Web pages, images, videos and applications, on the lowest window of the desktop.</p>
+          </div>
+        </div>
+        <p id="library-empty" class="empty" hidden>
+          No wallpapers yet — the Create tab starts one from a template.
+        </p>
         <div id="cards" class="cards"></div>
       </section>
 
       <section id="view-editor" class="view" hidden>
         <div id="editor-empty" class="empty">
-          Pick a wallpaper in the Library and press Edit — its files open here, and saving reloads it
-          on the desktop.
+          Pick a wallpaper in the Library and press Edit. Its files open here, and saving redraws the
+          wallpaper on the desktop.
         </div>
         <div id="editor" hidden>
-          <div class="editor-head">
+          <div class="view-head">
             <div>
               <h2 id="editor-title">—</h2>
               <p id="editor-kind" class="muted">—</p>
             </div>
             <div class="editor-actions">
-              <label class="field">
+              <label class="field field-inline">
                 <span>File</span>
                 <select id="editor-file" class="select"></select>
               </label>
-              <button id="editor-save" class="primary" type="button">Save</button>
-              <button id="editor-apply" class="secondary" type="button">Show it</button>
-              <button id="editor-folder" class="ghost" type="button">Open folder</button>
+              <button id="editor-save" class="btn btn-primary" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-save" /></svg>Save
+              </button>
+              <button id="editor-apply" class="btn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-play" /></svg>Show it
+              </button>
+              <button id="editor-folder" class="btn btn-quiet" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-folder" /></svg>Folder
+              </button>
             </div>
           </div>
-          <textarea id="editor-text" class="code" spellcheck="false"></textarea>
+          <textarea id="editor-text" class="code" spellcheck="false" wrap="off"></textarea>
           <div id="editor-asset" class="asset" hidden>
             <p id="asset-note" class="muted">This wallpaper needs a file of its own.</p>
-            <button id="asset-pick" class="primary" type="button">Choose…</button>
+            <button id="asset-pick" class="btn btn-primary" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-photo-add" /></svg>Choose…
+            </button>
             <p id="asset-path" class="muted small"></p>
           </div>
         </div>
       </section>
 
       <section id="view-create" class="view" hidden>
+        <div class="view-head">
+          <div>
+            <h2>New wallpaper</h2>
+            <p class="muted">Start from a template, or from nothing and draw it yourself in the editor.</p>
+          </div>
+        </div>
         <form id="create-form" class="create">
           <label class="field">
             <span>Name</span>
@@ -68,7 +167,7 @@
           <label class="field">
             <span>Kind</span>
             <select id="create-type" class="select">
-              <option value="html">Web (HTML, canvas, CSS)</option>
+              <option value="html">Web — HTML, canvas, CSS</option>
               <option value="image">Image</option>
               <option value="video">Video</option>
               <option value="exe">Application (.exe)</option>
@@ -84,16 +183,20 @@
               <option value="quiet-clock">Quiet clock</option>
             </select>
           </label>
-          <p class="muted" id="create-note">
+          <p id="create-note" class="muted">
             A web wallpaper is one HTML file: draw with canvas or CSS, and the editor reopens it
             whenever you like.
           </p>
-          <button class="primary" type="submit">Create</button>
+          <button class="btn btn-primary" type="submit">
+            <svg class="icon" aria-hidden="true"><use href="#i-create" /></svg>Create wallpaper
+          </button>
         </form>
       </section>
     </main>
 
     <p id="message" class="message" hidden></p>
+
+    <script src="../theme.js"></script>
     <script src="./panel.js"></script>
   </body>
 </html>

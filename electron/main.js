@@ -4,6 +4,7 @@
 // lives in the host process (electron/host.js), which it starts on demand and then talks to over
 // loopback. Closing the panel leaves the wallpaper running, which is the point of splitting them.
 
+const fs = require('node:fs')
 const http = require('node:http')
 const path = require('node:path')
 const { spawn } = require('node:child_process')
@@ -13,6 +14,38 @@ const library = require('./library')
 const { PORT } = require('./host')
 
 let panel = null
+
+// --- The panel's own preferences: the accent colour, and nothing else yet -------------------------
+
+const DEFAULT_ACCENT = '#7dd3fc'
+
+function prefsFile() {
+  return path.join(app.getPath('userData'), 'prefs.json')
+}
+
+function readPrefs() {
+  try {
+    return JSON.parse(fs.readFileSync(prefsFile(), 'utf8'))
+  } catch {
+    return {}
+  }
+}
+
+function cleanPrefs(input) {
+  const accent = String((input && input.accent) || '')
+  return { accent: /^#[0-9a-f]{6}$/i.test(accent) ? accent.toLowerCase() : DEFAULT_ACCENT }
+}
+
+function savePrefs(patch) {
+  const next = cleanPrefs({ ...readPrefs(), ...(patch || {}) })
+  try {
+    fs.mkdirSync(app.getPath('userData'), { recursive: true })
+    fs.writeFileSync(prefsFile(), `${JSON.stringify(next, null, 2)}\n`, 'utf8')
+  } catch {
+    // the accent still applies for this session
+  }
+  return next
+}
 
 // --- The host, over loopback -----------------------------------------------------------------------
 
@@ -135,6 +168,8 @@ function panelWindow() {
 }
 
 function registerIpc() {
+  ipcMain.handle('prefs:get', () => cleanPrefs(readPrefs()))
+  ipcMain.handle('prefs:set', (_event, patch) => savePrefs(patch))
   ipcMain.handle('library:list', () => library.list())
   ipcMain.handle('library:state', () => snapshot())
   ipcMain.handle('library:apply', async (_event, id) => {

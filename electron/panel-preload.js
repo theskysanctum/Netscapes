@@ -3,6 +3,8 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('netscapes', {
+  prefs: () => ipcRenderer.invoke('prefs:get'),
+  setPrefs: (patch) => ipcRenderer.invoke('prefs:set', patch),
   list: () => ipcRenderer.invoke('library:list'),
   state: () => ipcRenderer.invoke('library:state'),
   apply: (id) => ipcRenderer.invoke('library:apply', id),

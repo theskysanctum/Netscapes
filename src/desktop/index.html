@@ -4,19 +4,35 @@
     <meta charset="utf-8" />
     <title>Netscapes desktop</title>
     <style>
+      /* The same ink and surface set the panel uses, so the empty desktop reads as part of the app
+         rather than a black rectangle. No accent here: the wallpaper itself owns the colour. */
+      :root {
+        --bg: #05070c;
+        --ink: #eef2f9;
+        --ink-mute: #6b7488;
+        --font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      }
+
       html,
       body {
         margin: 0;
         height: 100%;
         overflow: hidden;
-        background: #04060a;
+        background:
+          radial-gradient(1200px 700px at 50% 30%, #0b0f18, transparent 72%),
+          var(--bg);
+        color: var(--ink);
+        font: 400 15px/1.6 var(--font);
+        -webkit-font-smoothing: antialiased;
       }
+
       #stage {
         position: fixed;
         inset: 0;
         display: grid;
         place-items: center;
       }
+
       #stage img,
       #stage video,
       #stage iframe {
@@ -25,14 +41,27 @@
         border: 0;
         display: block;
       }
+
       #stage img,
       #stage video {
         object-fit: cover;
       }
+
       #stage .note {
-        color: rgba(255, 255, 255, 0.6);
-        font: 400 15px/1.5 'Segoe UI', system-ui, sans-serif;
-        letter-spacing: 0.04em;
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+        color: var(--ink-mute);
+        font-size: 14px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      #stage .note svg {
+        width: 34px;
+        height: 34px;
+        color: var(--ink-mute);
+        opacity: 0.75;
       }
     </style>
   </head>
