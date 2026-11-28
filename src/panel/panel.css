@@ -1,0 +1,351 @@
+:root {
+  --ink: #eef2fb;
+  --muted: rgba(238, 242, 251, 0.55);
+  --line: rgba(255, 255, 255, 0.1);
+  --panel: #0d1220;
+  --card: rgba(255, 255, 255, 0.04);
+  --accent: #7dd3fc;
+  --accent-two: #a78bfa;
+  --bg: #070910;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(900px 520px at 12% -10%, rgba(167, 139, 250, 0.16), transparent 70%),
+    radial-gradient(760px 460px at 96% 4%, rgba(125, 211, 252, 0.13), transparent 70%),
+    var(--bg);
+  color: var(--ink);
+  font: 14px/1.5 var(--font);
+  overflow: hidden;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 190px;
+}
+
+.mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(140deg, var(--accent), var(--accent-two));
+  box-shadow: 0 0 18px rgba(125, 211, 252, 0.35);
+}
+
+h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.status {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.tab {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 22px 28px;
+}
+
+.view[hidden],
+#editor[hidden],
+.asset[hidden],
+.message[hidden],
+.empty[hidden],
+.field[hidden] {
+  display: none;
+}
+
+.empty {
+  display: block;
+  max-width: 560px;
+  margin: 40px auto;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.7;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--card);
+}
+
+.card-preview {
+  position: relative;
+  height: 132px;
+  background: #04060a;
+  overflow: hidden;
+}
+
+.card-preview img,
+.card-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-preview .swatch {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  font-weight: 300;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+  background: linear-gradient(140deg, rgba(125, 211, 252, 0.22), rgba(167, 139, 250, 0.22));
+}
+
+.card-preview .badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  border-radius: 999px;
+  padding: 2px 9px;
+  background: rgba(4, 6, 10, 0.72);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.primary {
+  background: linear-gradient(140deg, var(--accent), var(--accent-two));
+  color: #06121c;
+  font-weight: 600;
+}
+
+.primary:hover {
+  filter: brightness(1.08);
+}
+
+.secondary {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--muted);
+}
+
+.ghost:hover {
+  color: var(--ink);
+}
+
+.card[data-active='true'] {
+  border-color: rgba(125, 211, 252, 0.6);
+  box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.25), 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.editor-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.editor-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.muted {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+.small {
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.input,
+.select {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  min-width: 130px;
+}
+
+.input:focus,
+.select:focus,
+.code:focus {
+  outline: 2px solid rgba(125, 211, 252, 0.5);
+  outline-offset: 1px;
+}
+
+.code {
+  width: 100%;
+  height: calc(100vh - 260px);
+  min-height: 260px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(3, 6, 12, 0.72);
+  color: #dbe7ff;
+  font: 13px/1.65 var(--mono);
+  tab-size: 2;
+  resize: none;
+}
+
+.asset {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+}
+
+.create {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 460px;
+}
+
+.message {
+  margin: 0;
+  padding: 10px 22px;
+  border-top: 1px solid var(--line);
+  background: rgba(125, 211, 252, 0.08);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.message[data-tone='error'] {
+  background: rgba(255, 120, 120, 0.12);
+}

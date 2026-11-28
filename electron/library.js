@@ -1,0 +1,198 @@
+'use strict'
+
+// The wallpaper library. Every wallpaper is a folder under the app's user data: a wallpaper.json
+// that says what to draw, and whatever that needs beside it — an index.html, an image, a video.
+// Application wallpapers keep their exe path there instead, since the program stays where it was
+// installed.
+
+const fs = require('node:fs')
+const fsp = require('node:fs/promises')
+const path = require('node:path')
+const { pathToFileURL } = require('node:url')
+const { app } = require('electron')
+const templates = require('./templates')
+
+const TYPES = new Set(['html', 'image', 'video', 'exe'])
+const ASSETS = {
+  image: ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.avif'],
+  video: ['.mp4', '.webm', '.m4v', '.mov', '.mkv'],
+}
+
+function root() {
+  return path.join(app.getPath('userData'), 'wallpapers')
+}
+
+function folderOf(id) {
+  return path.join(root(), String(id))
+}
+
+function manifestOf(id) {
+  return path.join(folderOf(id), 'wallpaper.json')
+}
+
+function slug(title) {
+  const base =
+    String(title || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40) || 'wallpaper'
+  let id = base
+  let next = 2
+  while (fs.existsSync(folderOf(id))) {
+    id = `${base}-${next}`
+    next += 1
+  }
+  return id
+}
+
+function urlOf(entry) {
+  if (!entry || !entry.file) return ''
+  if (entry.type === 'exe') return entry.file
+  return pathToFileURL(path.join(folderOf(entry.id), entry.file)).href
+}
+
+async function writeManifest(id, entry) {
+  await fsp.writeFile(manifestOf(id), `${JSON.stringify(entry, null, 2)}\n`, 'utf8')
+}
+
+async function readManifest(id) {
+  try {
+    return JSON.parse(await fsp.readFile(manifestOf(id), 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+// First run: the shipped wallpapers are copied in, so every one of them can be edited or deleted.
+async function seed() {
+  await fsp.mkdir(root(), { recursive: true })
+  const marker = path.join(root(), '.seeded')
+  if (fs.existsSync(marker)) return
+  for (const [id, entry] of Object.entries(templates.BUILT_IN)) {
+    await fsp.mkdir(folderOf(id), { recursive: true })
+    await fsp.writeFile(path.join(folderOf(id), 'index.html'), entry.html, 'utf8')
+    await writeManifest(id, {
+      id,
+      title: entry.title,
+      type: 'html',
+      file: 'index.html',
+      fit: 'cover',
+      createdAt: new Date().toISOString(),
+    })
+  }
+  await fsp.writeFile(marker, 'seeded\n')
+}
+
+async function list() {
+  await fsp.mkdir(root(), { recursive: true })
+  const entries = []
+  for (const name of await fsp.readdir(root())) {
+    if (name.startsWith('.')) continue
+    const stat = await fsp.stat(path.join(root(), name)).catch(() => null)
+    if (!stat || !stat.isDirectory()) continue
+    const entry = await readManifest(name)
+    if (!entry) continue
+    entries.push({ ...entry, id: name, url: urlOf({ ...entry, id: name }) })
+  }
+  entries.sort((a, b) => String(a.title).localeCompare(String(b.title)))
+  return entries
+}
+
+async function get(id) {
+  const entry = await readManifest(id)
+  return entry ? { ...entry, id, url: urlOf({ ...entry, id }) } : null
+}
+
+async function create({ title = 'Untitled', type = 'html', template = 'blank' } = {}) {
+  const kind = TYPES.has(type) ? type : 'html'
+  const id = slug(title)
+  await fsp.mkdir(folderOf(id), { recursive: true })
+  const entry = {
+    id,
+    title: String(title).trim() || 'Untitled',
+    type: kind,
+    file: '',
+    fit: 'cover',
+    createdAt: new Date().toISOString(),
+  }
+  if (kind === 'html') {
+    const chosen = templates.CREATOR[template] || templates.CREATOR.blank
+    entry.file = 'index.html'
+    await fsp.writeFile(path.join(folderOf(id), 'index.html'), chosen.html, 'utf8')
+  }
+  await writeManifest(id, entry)
+  return { ...entry, url: urlOf(entry) }
+}
+
+async function update(id, patch) {
+  const entry = await readManifest(id)
+  if (!entry) throw new Error('no such wallpaper')
+  const next = { ...entry, ...patch, id: String(id) }
+  await writeManifest(id, next)
+  return { ...next, url: urlOf(next) }
+}
+
+async function remove(id) {
+  await fsp.rm(folderOf(id), { recursive: true, force: true })
+}
+
+async function files(id) {
+  const names = await fsp.readdir(folderOf(id)).catch(() => [])
+  return names.filter((name) => !name.startsWith('.') && name !== 'wallpaper.json').sort()
+}
+
+function safeName(name) {
+  const base = path.basename(String(name || ''))
+  if (!base || base.startsWith('.')) throw new Error('that file cannot be edited')
+  return base
+}
+
+async function readText(id, name) {
+  return fsp.readFile(path.join(folderOf(id), safeName(name)), 'utf8')
+}
+
+async function writeText(id, name, text) {
+  await fsp.writeFile(path.join(folderOf(id), safeName(name)), String(text ?? ''), 'utf8')
+  return true
+}
+
+// An image or a video lives beside its wallpaper, so the wallpaper folder is the whole thing and
+// moving it cannot lose its art.
+async function importAsset(id, source) {
+  const entry = await readManifest(id)
+  if (!entry) throw new Error('no such wallpaper')
+  const allowed = ASSETS[entry.type]
+  if (!allowed) throw new Error('this wallpaper does not take art from a file')
+  const extension = path.extname(source).toLowerCase()
+  if (!allowed.includes(extension)) {
+    throw new Error(`a ${entry.type} wallpaper needs ${allowed.join(', ')}`)
+  }
+  const name = `asset${extension}`
+  await fsp.copyFile(source, path.join(folderOf(id), name))
+  return update(id, { file: name })
+}
+
+async function setExecutable(id, target) {
+  const entry = await readManifest(id)
+  if (!entry) throw new Error('no such wallpaper')
+  if (!/\.exe$/i.test(String(target))) throw new Error('an application wallpaper needs an .exe')
+  if (!fs.existsSync(target)) throw new Error('that file is not there')
+  return update(id, { file: target })
+}
+
+module.exports = {
+  seed,
+  list,
+  get,
+  create,
+  update,
+  remove,
+  files,
+  read: readText,
+  write: writeText,
+  importAsset,
+  setExecutable,
+  folder: folderOf,
+  TYPES,
+}

@@ -1,0 +1,17 @@
+{
+  "name": "netscapes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Animated desktop wallpapers for Windows: web, image, video and application wallpapers, with an editor and a creator built in",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --remote-debugging-port=9333"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0"
+  },
+  "dependencies": {
+    "koffi": "^3.3.8"
+  }
+}
