@@ -6,6 +6,8 @@ const api = window.netscapes
 const theme = window.Netscapes
 
 const cardsEl = document.getElementById('cards')
+const catalogEl = document.getElementById('catalog')
+const catalogCardsEl = document.getElementById('catalog-cards')
 const emptyEl = document.getElementById('library-empty')
 const statusEl = document.getElementById('status')
 const messageEl = document.getElementById('message')
@@ -52,6 +54,7 @@ const KINDS = {
 
 let prefs = { accent: theme.DEFAULT_ACCENT }
 let wallpapers = []
+let catalogEntries = []
 let snapshot = { active: null }
 let editing = null
 let dirty = false
@@ -174,10 +177,38 @@ function renderCards() {
   emptyEl.hidden = wallpapers.length > 0
 }
 
+// What Netscapes ships with, offered below the library and added one at a time. A scene that is
+// already in the library is not offered again, and with nothing left to add the section goes away.
+function catalogCardHtml(entry) {
+  const kind = KINDS[entry.type] || KINDS.html
+  return `
+    <article class="card" data-id="${escapeHtml(entry.id)}">
+      <div class="card-preview">
+        <div class="swatch">${escapeHtml(String(entry.title).slice(0, 2))}</div>
+        <span class="badge">${icon(kind.icon)}${escapeHtml(kind.label)}</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-title">${escapeHtml(entry.title)}</h3>
+        <p class="card-note">Ships with Netscapes</p>
+        <div class="card-actions">
+          <button class="btn btn-primary" data-catalog="${escapeHtml(entry.id)}">${icon('i-create')}Add to library</button>
+        </div>
+      </div>
+    </article>`
+}
+
+function renderCatalog() {
+  const available = catalogEntries.filter((entry) => !entry.installed)
+  catalogEl.hidden = available.length === 0
+  catalogCardsEl.innerHTML = available.map(catalogCardHtml).join('')
+}
+
 async function refresh() {
   wallpapers = await api.list()
+  catalogEntries = await api.catalog()
   snapshot = await api.state()
   renderCards()
+  renderCatalog()
   renderStatus()
   paintTheme()
 }
@@ -205,6 +236,18 @@ async function pickExecutable(entry) {
   say(`${entry.title} will run ${updated.file}`)
   return updated
 }
+
+catalogCardsEl.addEventListener('click', async (event) => {
+  const trigger = event.target.closest('[data-catalog]')
+  if (!trigger) return
+  try {
+    const entry = await api.install(trigger.dataset.catalog)
+    await refresh()
+    say(`${entry.title} was added to your library.`)
+  } catch (error) {
+    say(String(error.message || error), 'error')
+  }
+})
 
 cardsEl.addEventListener('click', async (event) => {
   const trigger = event.target.closest('[data-action]')

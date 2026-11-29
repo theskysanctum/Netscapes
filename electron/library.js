@@ -64,24 +64,39 @@ async function readManifest(id) {
   }
 }
 
-// First run: the shipped wallpapers are copied in, so every one of them can be edited or deleted.
-async function seed() {
+// The catalog is what Netscapes ships with. Nothing from it is copied into the library on its own:
+// each scene arrives when it is asked for, and one the user never wanted is not sitting on their
+// disk. A scene already in the library reads as installed, so it is not offered twice.
+async function catalog() {
   await fsp.mkdir(root(), { recursive: true })
-  const marker = path.join(root(), '.seeded')
-  if (fs.existsSync(marker)) return
-  for (const [id, entry] of Object.entries(templates.BUILT_IN)) {
-    await fsp.mkdir(folderOf(id), { recursive: true })
-    await fsp.writeFile(path.join(folderOf(id), 'index.html'), entry.html, 'utf8')
-    await writeManifest(id, {
+  return Object.entries(templates.BUILT_IN)
+    .map(([id, entry]) => ({
       id,
       title: entry.title,
       type: 'html',
-      file: 'index.html',
-      fit: 'cover',
-      createdAt: new Date().toISOString(),
-    })
+      installed: fs.existsSync(manifestOf(id)),
+    }))
+    .sort((a, b) => String(a.title).localeCompare(String(b.title)))
+}
+
+// One catalog scene, downloaded into the library on request.
+async function install(id) {
+  const key = String(id || '')
+  const shipped = templates.BUILT_IN[key]
+  if (!shipped) throw new Error('that wallpaper is not in the catalog')
+  if (fs.existsSync(manifestOf(key))) throw new Error('that wallpaper is already in your library')
+  await fsp.mkdir(folderOf(key), { recursive: true })
+  await fsp.writeFile(path.join(folderOf(key), 'index.html'), shipped.html, 'utf8')
+  const entry = {
+    id: key,
+    title: shipped.title,
+    type: 'html',
+    file: 'index.html',
+    fit: 'cover',
+    createdAt: new Date().toISOString(),
   }
-  await fsp.writeFile(marker, 'seeded\n')
+  await writeManifest(key, entry)
+  return { ...entry, url: urlOf(entry) }
 }
 
 async function list() {
@@ -186,7 +201,8 @@ async function setExecutable(id, target) {
 }
 
 module.exports = {
-  seed,
+  catalog,
+  install,
   list,
   get,
   create,

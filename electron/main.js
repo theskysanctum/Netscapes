@@ -179,6 +179,10 @@ function registerIpc() {
   ipcMain.handle('prefs:get', () => cleanPrefs(readPrefs()))
   ipcMain.handle('prefs:set', (_event, patch) => savePrefs(patch))
   ipcMain.handle('library:list', () => library.list())
+  // The catalog is offered, not installed: a scene is copied into the library only when it is asked
+  // for.
+  ipcMain.handle('catalog:list', () => library.catalog())
+  ipcMain.handle('catalog:install', (_event, id) => library.install(String(id)))
   ipcMain.handle('library:state', () => snapshot())
   ipcMain.handle('library:apply', async (_event, id) => {
     const entry = await library.get(String(id))
@@ -277,7 +281,6 @@ if (process.argv.includes('--host')) {
 } else {
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null)
-    await library.seed()
     registerIpc()
     await ensureHost()
     panelWindow()

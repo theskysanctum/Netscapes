@@ -6,6 +6,8 @@ contextBridge.exposeInMainWorld('netscapes', {
   prefs: () => ipcRenderer.invoke('prefs:get'),
   setPrefs: (patch) => ipcRenderer.invoke('prefs:set', patch),
   list: () => ipcRenderer.invoke('library:list'),
+  catalog: () => ipcRenderer.invoke('catalog:list'),
+  install: (id) => ipcRenderer.invoke('catalog:install', id),
   state: () => ipcRenderer.invoke('library:state'),
   apply: (id) => ipcRenderer.invoke('library:apply', id),
   stop: () => ipcRenderer.invoke('library:stop'),

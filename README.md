@@ -9,7 +9,8 @@ a package you download.
 ## What it does
 
 - **Web wallpapers** — an HTML file drawn full screen: canvas, CSS, SVG, anything the browser can do.
-  The shipped ones are Aurora, Starfield, Waves and Quiet clock.
+  The catalog ships four — Aurora, Starfield, Waves and Quiet clock — and one is copied into your
+  library only when you add it from the Library tab.
 - **Image wallpapers** — a single picture, scaled to fill the screen.
 - **Video wallpapers** — a looping, muted video.
 - **Application wallpapers** — a program of yours, started with the wallpaper.
@@ -91,8 +92,9 @@ aurora/
 folder; for `exe` it is the full path to the program. Because a wallpaper folder holds its own art,
 copying the folder copies the whole wallpaper.
 
-The shipped wallpapers are copied into that folder on first run, so they can be edited, renamed or
-deleted like your own.
+The catalog's wallpapers are not installed on first run: each is copied into that folder when you
+add it from the Library tab, and the rest stay out of your disk until you ask for them. Once there
+they are ordinary folders, edited, renamed or deleted like your own.
 
 ## Running it
 

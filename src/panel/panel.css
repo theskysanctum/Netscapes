@@ -358,6 +358,17 @@ main::-webkit-scrollbar-thumb:hover {
 
 /* --- Cards -------------------------------------------------------------------------------------- */
 
+/* The catalog sits under the library: what Netscapes ships with, copied in one at a time. */
+.catalog {
+  margin-top: 38px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+
+.catalog[hidden] {
+  display: none;
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(258px, 1fr));
