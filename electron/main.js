@@ -266,6 +266,14 @@ function registerIpc() {
 
 if (process.argv.includes('--host')) {
   require('./host').start()
+} else if (process.argv.includes('--background')) {
+  // Started by NetShell as the launcher opens. The wallpaper host restores whatever was on the
+  // desktop, and this process ends without ever creating the panel: no window, no taskbar entry.
+  app.whenReady().then(async () => {
+    Menu.setApplicationMenu(null)
+    await ensureHost()
+    app.quit()
+  })
 } else {
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null)
